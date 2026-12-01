@@ -1,4 +1,4 @@
-import { Inject,Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 
 import { DATABASE } from '../database/database.provider.js';
 import type { Database } from '../database/database.provider.js';
@@ -8,6 +8,7 @@ import { eq } from 'drizzle-orm';
 import { NotFoundException } from '@nestjs/common';
 import type { CreateCatchDto } from './dto/create-catch.dto.js';
 import type { NewCatchRecord } from '../database/schema/catches.schema.js';
+import type { UpdateCatchDto } from './dto/update-catch.dto.js';
 
 @Injectable()
 export class CatchesService {
@@ -54,6 +55,17 @@ export class CatchesService {
     const [result] = await this.db.insert(catches).values(newCatch).$returningId();
 
     return this.getCatch(result.id);
+  }
+
+  async updateCatch(id: number, updateCatchDto: UpdateCatchDto): Promise<Catch> {
+    await this.db.update(catches).set({
+      species: updateCatchDto.species,
+      lengthCm: updateCatchDto.lengthCm?.toFixed(2),
+      weightKg: updateCatchDto.weightKg?.toFixed(3),
+      caughtAt: updateCatchDto.caughtAt ? new Date(updateCatchDto.caughtAt) : new Date(),
+    }).where(eq(catches.id, id));
+
+    return this.getCatch(id);
   }
 
   async deleteCatch(id: number): Promise<void> {
