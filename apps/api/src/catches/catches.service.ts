@@ -56,5 +56,11 @@ export class CatchesService {
     return this.getCatch(result.id);
   }
 
+  async deleteCatch(id: number): Promise<void> {
+    const [result] = await this.db.delete(catches).where(eq(catches.id, id));
 
+    if (result.affectedRows === 0) {
+      throw new NotFoundException(`Catch with ID: ${id} was not found`);
+    }
+  }
 }
